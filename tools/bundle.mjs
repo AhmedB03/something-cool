@@ -27,17 +27,19 @@ const result = await esbuild.build({
 const js = result.outputFiles[0].text;
 
 const html = fs.readFileSync(path.join(root, 'web/index.html'), 'utf8');
-const head = html.match(/<title>([\s\S]*?)<\/title>/)[0];
-const style = html.match(/<style>[\s\S]*?<\/style>/)[0];
+// Everything after the viewport meta up to </head>: the font links, the title
+// and the stylesheet. Carrying them as one block keeps the two outputs in sync
+// with web/index.html rather than re-listing tags here.
+const head = html.match(/viewport-fit=cover">([\s\S]*?)<\/head>/)[1].trim();
 const body = html.match(/<body>([\s\S]*?)<script type="importmap">/)[1];
 
-const fragment = `${head}\n${style}\n${body}\n<script type="module">\n${js}\n</script>\n`;
+const fragment = `${head}\n${body}\n<script type="module">\n${js}\n</script>\n`;
 fs.writeFileSync(path.join(out, 'artifact.html'), fragment);
 fs.writeFileSync(
   path.join(out, 'corpus.html'),
   `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n` +
   `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n` +
-  `${head}\n${style}\n</head>\n<body style="margin:0">\n${body}\n` +
+  `${head}\n</head>\n<body style="margin:0">\n${body}\n` +
   `<script type="module">\n${js}\n</script>\n</body>\n</html>\n`,
 );
 

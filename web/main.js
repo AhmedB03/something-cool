@@ -186,7 +186,7 @@ function paintReadouts(f) {
     const o = f.organs[def.key];
     if (!o) return '';
     const st = statusFor(o.strain);
-    return `<div class="organ">
+    return `<div class="organ" style="border-left-color:${STATUS[st].hex}">
       <span class="chip" style="background:${STATUS[st].hex}"></span>
       <span class="nm">${o.label}</span>
       <span class="st s-${st}">${STATUS[st].label}</span>

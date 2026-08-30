@@ -101,8 +101,13 @@ export class TrajectoryChart {
       this.svg.appendChild(t);
     }
 
-    // --- the series ---
+    // --- the series (area fill under the line, then the line) ---
     const d = series.map((p, i) => `${i ? 'L' : 'M'}${this.X(p.day)},${this.Y(p.value)}`).join('');
+    const baseY = h - this.pad.b;
+    this.svg.appendChild(el('path', {
+      d: `${d}L${this.X(last0(series).day)},${baseY}L${this.X(series[0].day)},${baseY}Z`,
+      class: 'series-fill',
+    }));
     this.svg.appendChild(el('path', { d, class: 'series' }));
 
     // --- direct labels at start and end only, never on every point ---
@@ -149,6 +154,8 @@ export class TrajectoryChart {
     this.tooltip.style.top = `${Math.max(2, y - 54)}px`;
   }
 }
+
+const last0 = (a) => a[a.length - 1];
 
 function niceTicks(lo, hi, count) {
   const raw = (hi - lo) / count;
